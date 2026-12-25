@@ -18,12 +18,11 @@ function harness({hash='#login',store={},reply=()=>({success:true})}={}){
 const auth=(extra={})=>({spdk_token:'t',spdk_role:'peserta',spdk_nama:'Ujian',...extra});
 const settle=async()=>{for(let i=0;i<4;i++)await new Promise(r=>setImmediate(r))};
 
-test('reset token and certId from the URL never reach markup unescaped',()=>{
-  for(const hash of ['#reset-password?token=','#verify-cert?certId=']){
+test('certId from the URL never reaches markup unescaped',()=>{
+  for(const hash of ['#verify-cert?certId=']){
     const h=harness({hash:hash+encodeURIComponent(EVIL)});h.listeners.load();
     assert.match(h.els.app.innerHTML,/auth-card/);assert.doesNotMatch(h.els.app.innerHTML,/<img src=x/);
   }
-  assert.doesNotMatch(html,/onclick="doReset/);
 });
 test('user names are escaped in the shell and in onclick arguments',()=>{
   const h=harness({store:auth({spdk_nama:EVIL})});
@@ -86,9 +85,4 @@ test('idle admin sessions are closed on startup while participants and active ad
     assert.equal(h.values.has('spdk_token'),kept,role+last);
     assert.equal(h.calls.includes('logKeluar'),!kept);
   }
-});
-test('password rule matches the policy shown to users',()=>{
-  const f=harness().context.passwordError;
-  for(const p of ['Abc1234','abcdefg1','Abcdefgh'])assert.ok(f(p));
-  assert.equal(f('Abcdefg1'),'');
 });

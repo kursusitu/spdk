@@ -133,7 +133,7 @@ label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:5
 @keyframes spin{to{transform:rotate(360deg)}}
 .app-version{margin-top:16px;text-align:center;font-size:11px;color:rgba(107,114,128,.85)}
 .main-version{margin-top:28px;text-align:right;font-size:11px;color:var(--muted)}
-.update-card{position:fixed;inset:0;margin:auto;height:fit-content;z-index:10000;background:linear-gradient(180deg,#fff,#f6f9ff);border-radius:28px;padding:26px;width:min(380px,calc(100vw - 32px));text-align:center;box-shadow:0 10px 0 #c9d8f5,0 30px 56px rgba(13,43,94,.36),inset 0 3px 0 #fff;animation:askIn .38s cubic-bezier(.34,1.5,.64,1)}
+.update-card{position:fixed;inset:0;margin:auto;height:fit-content;z-index:10000;background:linear-gradient(180deg,#fff,#f6f9ff);border-radius:28px;padding:26px;width:min(380px,calc(100vw - 32px));text-align:center;box-shadow:0 0 0 100vmax rgba(13,43,94,.45),0 10px 0 #c9d8f5,0 30px 56px rgba(13,43,94,.36),inset 0 3px 0 #fff;animation:askIn .38s cubic-bezier(.34,1.5,.64,1)}
 .update-card .update-actions{justify-content:center}
 .update-title{font-size:16px;font-weight:700;margin-bottom:6px;color:#111827}
 .update-msg{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px}
@@ -242,7 +242,6 @@ tr:hover td{background:#f9fafb}
   .main,.topbar{margin-left:0;left:0}
   .sb-toggle{display:flex;align-items:center;justify-content:center}
   .main-version{text-align:center}
-  .update-card{left:16px;right:16px;bottom:16px;width:auto}
   .update-actions .btn{flex:1}
   .lr-status-grid{grid-template-columns:repeat(2,minmax(110px,1fr))}
   .lr-tab{padding:9px 12px}
@@ -271,7 +270,7 @@ tr:hover td{background:#f9fafb}
 <script>
 if(window.top&&window.top!==window){document.getElementById('app').textContent='SPDK tidak boleh dibuka di dalam laman lain.';throw new Error('SPDK framed')}
 const GAS_URL='https://script.google.com/macros/s/AKfycbzspzwfN02MQc1qzDMX18NI_-OC_597_747ay7kous4Ql6ncDKAGktucnIaH-QXDy0Xug/exec';
-const APP_VERSION='1.0.22';
+const APP_VERSION='1.0.23';
 // OAuth Client ID (bukan rahsia). Mesti sama dengan GOOGLE_CLIENT_ID dalam Auth.gs.
 const GOOGLE_CLIENT_ID='278432241097-0onh9eq52909b4a0ha86q6a704e9ukt8.apps.googleusercontent.com';
 const L={
@@ -289,7 +288,7 @@ let authBootstrapDone=false;
 let authBootstrapInFlight=false;
 let authExpiryHandling=false;
 let authNotice='';
-const PUBLIC_API_ACTIONS=new Set(['login','loginGoogle','daftarAkaun','lupaKataLaluan','resetKataLaluan','verifyCert','getBahagianUnit']);
+const PUBLIC_API_ACTIONS=new Set(['loginGoogle','daftarAkaun','verifyCert','getBahagianUnit']);
 const AUTH_EXPIRY_EXEMPT_ACTIONS=new Set(['renewSession','logKeluar']);
 // Sesi yang baru disahkan tidak perlu satu lagi pusingan GAS pada setiap reload; panggilan data tetap menyemak token di server.
 const RENEW_SKIP_MS=5*60*1000;
@@ -297,7 +296,7 @@ function sessionRecentlyRenewed(){const age=Date.now()-Number(localStorage.getIt
 // Cache memori sahaja (hilang bila tab ditutup). Sebarang tindakan tulis mengosongkannya.
 const READ_CACHE_MS=60*1000;
 const READ_CACHE_ACTIONS=new Set(['getDashboardPeserta','getDashboardAdmin','getSenaraiKursus','getSijilSaya','getPendaftaranSaya','getLaporan','getKursusUntukKehadiran','getKursusUntukSuratTawaran','getProfil']);
-const READ_CACHE_NEUTRAL=new Set(['renewSession','getSenaraiKursusAktif','getStatusQR','login','loginGoogle','logKeluar']);
+const READ_CACHE_NEUTRAL=new Set(['renewSession','getSenaraiKursusAktif','getStatusQR','loginGoogle','logKeluar']);
 const readCache=new Map();
 let readCacheEpoch=0;
 function clearReadCache(){readCacheEpoch++;readCache.clear()}
@@ -327,7 +326,6 @@ function onStorageChange(e){
   if(e.key!==null&&e.key!=='spdk_token')return;
   if((localStorage.getItem('spdk_token')||'')!==S.token)window.location.reload();
 }
-function passwordError(p){return p.length<8||!/[A-Z]/.test(p)||!/[0-9]/.test(p)?'Kata laluan mesti sekurang-kurangnya 8 aksara, dengan 1 huruf besar dan 1 nombor.':''}
 function isPublicApiAction(action){return PUBLIC_API_ACTIONS.has(action)}
 function isSessionExpiredResponse(result){
   if(!result||result.success!==false)return false;
@@ -405,10 +403,10 @@ const TRANSPORT_READ_ACTIONS=new Set([
 ]);
 // Includes deceptive reads: renewal, catalog auto-tamat, QR creation/backfill.
 const TRANSPORT_NO_RETRY_ACTIONS=new Set([
-  'renewSession','getSenaraiKursusAktif','getStatusQR','getQRCode','login','daftarAkaun',
-  'lupaKataLaluan','resetKataLaluan','logKeluar','tukarKataLaluan','kemaskiniprofil',
+  'renewSession','getSenaraiKursusAktif','getStatusQR','getQRCode','loginGoogle','daftarAkaun',
+  'logKeluar','kemaskiniprofil',
   'kemaskiniPengguna','nyahaktifPengguna','aktifkanPengguna','tukarStatusPenggunaPukal',
-  'resetKataLaluanAdmin','tukarRolePengguna','ciptaKursus','kemaskinikursus','batalKursus',
+  'tukarRolePengguna','ciptaKursus','kemaskinikursus','batalKursus',
   'updateCourseCpdConfig','daftarKursus','assignPesertaKeKursus','lulusPendaftaran',
   'tolakPendaftaran','bulkLulusPendaftaran','rekodKehadiran','scanQR','janaQRCodeBaharu',
   'submitMaklumBalas','kemaskinSoalan','tambahSoalan','padamSoalan','hantarSuratTawaran',
@@ -556,6 +554,7 @@ function ask(message,opts={}){
     d.setAttribute('aria-labelledby','ask-title');d.setAttribute('aria-describedby','ask-msg');
     const q=c=>d.querySelector(c),no=q('.btn-secondary'),yes=q('.btn-primary'),input=q('.ask-in');
     q('.ask-title').textContent=opts.title||'Sahkan tindakan';q('.ask-msg').textContent=message;yes.textContent=opts.ok||'Teruskan';
+    if(opts.info)no.hidden=true;
     if(input)input.oninput=()=>{q('.ask-err').textContent=''};
     const back=document.activeElement;let done=false;
     const finish=value=>{
@@ -603,8 +602,9 @@ function showUpdatePopup(nextVersion,dismissKey){
   const p=document.createElement('div');
   p.id='update-popup';
   p.className='update-card';
+  p.setAttribute('role','alertdialog');p.setAttribute('aria-labelledby','update-title');
   p.innerHTML=`
-    <div class="update-title">Kemaskini tersedia</div>
+    <div class="update-title" id="update-title">Versi baharu tersedia</div>
     <div class="update-msg">Versi baharu v${escHtml(nextVersion)} sudah tersedia. Reload untuk guna paparan terkini.</div>
     <div class="update-actions">
       <button class="btn btn-secondary btn-sm" id="update-later">Kemudian</button>
@@ -645,11 +645,9 @@ function badge(s){
 }
 const ROUTES={
   'login':{r:pgLogin,pub:true},'daftar':{r:pgDaftar,pub:true},
-  'lupa-kata-laluan':{r:pgLupa,pub:true},'reset-password':{r:pgReset,pub:true},
   'dashboard':{r:pgDashboard},'katalog-kursus':{r:pgKatalog},
   'pendaftaran-saya':{r:pgPendaftaranSaya},'sijil-saya':{r:pgSijilSaya},'view-sijil':{r:pgViewSijil},
   'maklum-balas':{r:pgMaklumBalas},'profil-saya':{r:pgProfil},
-  'tukar-kata-laluan':{r:pgTukarKL},
   'admin':{r:pgAdmin,role:['admin','superadmin']},
   'admin-kursus':{r:pgAdminKursus,role:['admin','superadmin']},
   'admin-pendaftaran':{r:pgAdminPend,role:['admin','superadmin']},
@@ -691,7 +689,10 @@ window.addEventListener('load',function(){
   setInterval(enforceAdminIdle,60000);
   bootstrapAuth();
   checkAppVersion();
+  setInterval(checkAppVersion,600000);
 });
+// Tab yang dibiarkan terbuka juga perlu menerima makluman versi baharu.
+window.addEventListener('focus',checkAppVersion);
 function showAuthBootstrapLoading(){
   loaderText('Menyemak sesi...');
   setView('<div class="auth-bg"></div>');
@@ -708,8 +709,6 @@ function showAuthBootstrapFailure(){
 }
 async function bootstrapAuth(timeoutMs=15000){
   if(authBootstrapDone||authBootstrapInFlight)return;
-  // Pautan reset daripada e-mel: sesi lama dalam browser ini tidak boleh mengalihkan pengguna ke log masuk.
-  if(S.token&&window.location.hash.startsWith('#reset-password?token='))clearAuth();
   if(!S.token){
     authBootstrapDone=true;
     router();
@@ -779,7 +778,6 @@ function shell(title,active,body){
     ${navHtml}${saHtml}
     <div class="nav-sec">Akaun</div>
     <div class="ni ${active==='profil-saya'?'active':''}" onclick="goTo('profil-saya')">Profil Saya</div>
-    <div class="ni ${active==='tukar-kata-laluan'?'active':''}" onclick="goTo('tukar-kata-laluan')">Tukar Kata Laluan</div>
     <div class="ni" onclick="doLogout()">Log Keluar</div>
   </nav>
 </div>
@@ -1220,7 +1218,7 @@ function pgLogin(){
   </div></div>`);
   showGoogleButton();
 }
-let googleLoading=null,googleEmail='';
+let googleLoading=null,googleReg=null;
 function loadGoogle(){
   return googleLoading||(googleLoading=new Promise((resolve,reject)=>{
     const s=document.createElement('script');
@@ -1250,12 +1248,18 @@ async function doLoginGoogle(res){
   try{
     const r=await api('loginGoogle',{credential:res.credential});
     if(r.success)finishLogin(r);
-    else if(r.error==='GOOGLE_NOT_REGISTERED'){googleEmail=r.email||'';toast(r.message,'info');goTo('daftar')}
+    else if(r.error==='GOOGLE_NOT_REGISTERED'){
+      loading(false);
+      if(await ask((r.email||'')+'\n'+r.message,{title:'Daftar SPDK dahulu',ok:'Daftar sekarang'})){googleReg={email:r.email,credential:res.credential};goTo('daftar')}
+      return;
+    }
+    else if(r.error==='ACCOUNT_PENDING'){loading(false);await ask(r.message,{title:'Menunggu pengesahan',ok:'Faham',info:true});return}
     else show(r.message||'Log masuk gagal.');
   }catch(e){show('Ralat sambungan. Cuba lagi.')}
   loading(false);
 }
 function pgDaftar(){
+  if(!googleReg){goTo('login');return}
   setView(`<div class="auth-bg"><div class="auth-card" style="max-width:520px">
     <div class="auth-logos"><img src="${L.L01}"><img src="${L.L02}"><img src="${L.L03}"><img src="${L.L04}"></div>
     <div class="auth-title">Daftar Akaun</div>
@@ -1263,8 +1267,8 @@ function pgDaftar(){
     <div id="da"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
       <div class="fg"><label>Nama Penuh (MyKad)</label><input id="dn" maxlength="150" placeholder="Nama penuh"></div>
-      <div class="fg"><label>No. MyKad</label><input id="dic" maxlength="14" placeholder="Tanpa sempang"></div>
-      <div class="fg"><label>E-mel</label><input type="email" id="de" placeholder="emel@dvs.gov.my"></div>
+      <div class="fg"><label>No. MyKad</label><input id="dic" maxlength="14" inputmode="numeric" placeholder="12 digit"></div>
+      <div class="fg"><label>E-mel Google</label><input type="email" id="de" readonly></div>
       <div class="fg"><label>No. Tel</label><input id="dt" maxlength="20" placeholder="01x-xxxxxxx"></div>
       <div class="fg"><label>Jawatan</label><select id="dj"><option value="">-- Pilih --</option>
         <option>Pembantu Veterinar</option><option>Pembantu Makmal</option>
@@ -1274,79 +1278,25 @@ function pgDaftar(){
       </select></div>
       <div class="fg"><label>Gred SSPA</label><input id="dg" maxlength="20" placeholder="cth. G6, GV9" style="text-transform:uppercase"></div>
       <div class="fg"><label>Bahagian/Unit</label><input id="db" maxlength="150" placeholder="Bahagian"></div>
-      <div class="fg"><label>Kata Laluan</label><input type="password" id="dp" autocomplete="new-password" maxlength="128" placeholder="Min. 8 aksara, 1 huruf besar, 1 nombor"></div>
-      <div class="fg"><label>Sahkan Kata Laluan</label><input type="password" id="dp2" autocomplete="new-password" maxlength="128" placeholder="Ulang kata laluan"></div>
     </div>
-    <button class="btn btn-primary btn-block" id="bdr" onclick="doDaftar()">Daftar Akaun</button>
-    <div style="text-align:center;margin-top:16px;font-size:13px;color:#6b7280">Sudah ada akaun? <a href="#login">Log Masuk</a></div>
+    <button class="btn btn-primary btn-block" id="bdr" onclick="doDaftar()">Hantar Pendaftaran</button>
+    <div style="text-align:center;margin-top:16px;font-size:13px;color:#6b7280"><a href="#login">← Kembali ke Log Masuk</a></div>
     ${appVersionHtml()}
   </div></div>`);
-  if(googleEmail){$('de').value=googleEmail;googleEmail=''}
+  $('de').value=googleReg.email;
 }
 async function doDaftar(){
-  const v={namaMyKad:$('dn').value.trim(),noMyKad:$('dic').value.trim(),email:$('de').value.trim(),noTel:$('dt').value.trim(),jawatan:$('dj').value,gred:$('dg').value.trim(),bahagianUnit:$('db').value.trim(),password:$('dp').value};
+  const v={namaMyKad:$('dn').value.trim(),noMyKad:$('dic').value.trim(),credential:googleReg.credential,noTel:$('dt').value.trim(),jawatan:$('dj').value,gred:$('dg').value.trim(),bahagianUnit:$('db').value.trim()};
   if(Object.values(v).some(x=>!x)){$('da').innerHTML='<div class="alert ad">Sila isi semua medan.</div>';return}
-  if(v.password!==$('dp2').value){$('da').innerHTML='<div class="alert ad">Kata laluan tidak sepadan.</div>';return}
   if(!/^\d{12}$/.test(v.noMyKad.replace(/[\s-]/g,''))){$('da').innerHTML='<div class="alert ad">No. MyKad mesti 12 digit.</div>';return}
-  if(passwordError(v.password)){$('da').innerHTML='<div class="alert ad">'+passwordError(v.password)+'</div>';return}
   $('bdr').disabled=true;loading(true);
   try{
     const r=await api('daftarAkaun',v);
-    if(r.success){toast('Akaun berjaya didaftar! Sila log masuk.','success');goTo('login')}
+    if(r.success){googleReg=null;goTo('login');ask('Admin perlu mengesahkan akaun anda dahulu. Selepas disahkan, log masuk dengan butang Google.',{title:'Pendaftaran dihantar',ok:'Faham',info:true})}
+    else if(r.error==='GOOGLE_REQUIRED'){googleReg=null;goTo('login');ask(r.message,{title:'Sahkan semula akaun Google',ok:'Faham',info:true})}
     else $('da').innerHTML=`<div class="alert ad">${escHtml(r.message||'Pendaftaran gagal.')}</div>`;
   }catch(e){$('da').innerHTML='<div class="alert ad">Ralat sambungan.</div>'}
   loading(false);const b=$('bdr');if(b)b.disabled=false;
-}
-function pgLupa(){
-  setView(`<div class="auth-bg"><div class="auth-card">
-    <div class="auth-logos"><img src="${L.L01}"><img src="${L.L02}"></div>
-    <div class="auth-title">Lupa Kata Laluan</div>
-    <div class="auth-subtitle">Masukkan e-mel untuk menerima pautan reset</div>
-    <div id="lu-a"></div>
-    <div class="fg"><label>E-mel</label><input type="email" id="lu-e" placeholder="emel@dvs.gov.my"></div>
-    <button class="btn btn-primary btn-block" id="blu" onclick="doLupa()">Hantar Pautan Reset</button>
-    <div style="text-align:center;margin-top:16px;font-size:13px"><a href="#login">← Kembali ke Log Masuk</a></div>
-    ${appVersionHtml()}
-  </div></div>`);
-}
-async function doLupa(){
-  const e=$('lu-e').value.trim();
-  if(!e){$('lu-a').innerHTML='<div class="alert ad">Sila masukkan e-mel.</div>';return}
-  $('blu').disabled=true;loading(true);
-  try{
-    const r=await api('lupaKataLaluan',{email:e});
-    $('lu-a').innerHTML=r.success?'<div class="alert as">Jika akaun ini berdaftar, pautan reset akan dihantar. Semak Inbox dan Spam. Had: 3 permintaan sejam.</div>':`<div class="alert ad">${escHtml(r.message||'Gagal.')}</div>`;
-  }catch(e){$('lu-a').innerHTML='<div class="alert ad">Ralat sambungan.</div>'}
-  loading(false);const b=$('blu');if(b)b.disabled=false;
-}
-function pgReset(){
-  const params=new URLSearchParams(window.location.hash.split('?')[1]||'');
-  const rt=params.get('token')||'';
-  if(rt)window.history.replaceState(null,'',window.location.pathname+'#reset-password');
-  setView(`<div class="auth-bg"><div class="auth-card">
-    <div class="auth-logos"><img src="${L.L01}"><img src="${L.L02}"></div>
-    <div class="auth-title">Reset Kata Laluan</div>
-    <div class="auth-subtitle">Masukkan kata laluan baru anda</div>
-    <div id="re-a"></div>
-    <div class="fg"><label>Kata Laluan Baru</label><input type="password" id="re-p" autocomplete="new-password" maxlength="128" placeholder="Min. 8 aksara"></div>
-    <div class="fg"><label>Sahkan</label><input type="password" id="re-p2" autocomplete="new-password" maxlength="128" placeholder="Ulang kata laluan baru"></div>
-    <button class="btn btn-primary btn-block" id="bre" >Set Kata Laluan Baru</button>
-  </div></div>`);
-  on('bre','click',()=>doReset(rt));
-  if(!rt){$('re-a').innerHTML='<div class="alert ad">Pautan reset tidak lengkap. Buka semula pautan daripada e-mel anda.</div>';$('bre').disabled=true}
-}
-async function doReset(rt){
-  const p=$('re-p').value,p2=$('re-p2').value;
-  if(!p||!p2){$('re-a').innerHTML='<div class="alert ad">Sila isi semua medan.</div>';return}
-  if(p!==p2){$('re-a').innerHTML='<div class="alert ad">Kata laluan tidak sepadan.</div>';return}
-  if(passwordError(p)){$('re-a').innerHTML='<div class="alert ad">'+passwordError(p)+'</div>';return}
-  $('bre').disabled=true;loading(true);
-  try{
-    const r=await api('resetKataLaluan',{resetToken:rt,newPassword:p});
-    if(r.success){toast('Kata laluan berjaya ditukar!','success');goTo('login')}
-    else $('re-a').innerHTML=`<div class="alert ad">${escHtml(r.message||'Reset gagal.')}</div>`;
-  }catch(e){$('re-a').innerHTML='<div class="alert ad">Ralat sambungan.</div>'}
-  loading(false);const b=$('bre');if(b)b.disabled=false;
 }
 /* PESERTA */
 function pgDashboard(){
@@ -2252,68 +2202,7 @@ async function saveProfil(){
   }catch(e){$('pa').innerHTML='<div class="alert ad">Ralat sambungan.</div>'}
   loading(false);
 }
-function pgTukarKL(){
-  setView(shell('Tukar Kata Laluan','tukar-kata-laluan',`
-    <div class="ph"><h2>Tukar Kata Laluan</h2>
-      <p style="color:var(--muted);font-size:13px;margin-top:4px">Kemaskini kata laluan akaun SPDK anda.</p>
-    </div>
-    <div class="card" style="max-width:480px">
-      <div id="tkla"></div>
-      <div class="fg">
-        <label>Kata Laluan Semasa</label>
-        <div style="position:relative">
-          <input type="password" id="tkl1" autocomplete="current-password" maxlength="128" placeholder="Masukkan kata laluan semasa" style="padding-right:44px">
-          <span onclick="tklToggle('tkl1',this)" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:18px;color:var(--muted)">👁</span>
-        </div>
-      </div>
-      <div class="alert ai" style="margin-bottom:16px;font-size:13px">
-        <strong>Syarat kata laluan baharu:</strong>
-        <ul style="margin:6px 0 0 16px;line-height:1.8">
-          <li>Sekurang-kurangnya 8 aksara</li>
-          <li>Mengandungi sekurang-kurangnya 1 huruf besar (A–Z)</li>
-          <li>Mengandungi sekurang-kurangnya 1 nombor (0–9)</li>
-          <li>Mesti berbeza daripada kata laluan semasa</li>
-        </ul>
-      </div>
-      <div class="fg">
-        <label>Kata Laluan Baharu</label>
-        <div style="position:relative">
-          <input type="password" id="tkl2" autocomplete="new-password" maxlength="128" placeholder="Masukkan kata laluan baharu" style="padding-right:44px">
-          <span onclick="tklToggle('tkl2',this)" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:18px;color:var(--muted)">👁</span>
-        </div>
-      </div>
-      <div class="fg">
-        <label>Sahkan Kata Laluan Baharu</label>
-        <div style="position:relative">
-          <input type="password" id="tkl3" autocomplete="new-password" maxlength="128" placeholder="Ulang kata laluan baharu" style="padding-right:44px">
-          <span onclick="tklToggle('tkl3',this)" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:18px;color:var(--muted)">👁</span>
-        </div>
-      </div>
-      <button class="btn btn-primary" onclick="doTukarKL()">Tukar Kata Laluan</button>
-    </div>`));
-}
 
-function tklToggle(id,el){
-  const inp=$(id);
-  if(!inp)return;
-  const show=inp.type==='password';
-  inp.type=show?'text':'password';
-  el.textContent=show?'🙈':'👁';
-}
-async function doTukarKL(){
-  const a=$('tkl1').value,b=$('tkl2').value,c=$('tkl3').value;
-  if(!a||!b||!c){$('tkla').innerHTML='<div class="alert ad">Sila isi semua medan.</div>';return}
-  if(b!==c){$('tkla').innerHTML='<div class="alert ad">Kata laluan baru tidak sepadan.</div>';return}
-  if(passwordError(b)){$('tkla').innerHTML='<div class="alert ad">'+passwordError(b)+'</div>';return}
-  if(a===b){$('tkla').innerHTML='<div class="alert ad">Kata laluan baharu mesti berbeza daripada yang semasa.</div>';return}
-  loading(true);
-  try{
-    const r=await api('tukarKataLaluan',{currentPassword:a,newPassword:b,confirmPassword:c});
-    if(r.success){$('tkla').innerHTML='<div class="alert as">Kata laluan berjaya ditukar.</div>';$('tkl1').value='';$('tkl2').value='';$('tkl3').value=''}
-    else $('tkla').innerHTML=`<div class="alert ad">${escHtml(r.message||'Gagal.')}</div>`;
-  }catch(e){$('tkla').innerHTML='<div class="alert ad">Ralat sambungan.</div>'}
-  loading(false);
-}
 /* ADMIN */
 function pgAdmin(){
   setView(shell('Panel Admin','admin','<div id="dc"><div class="alert ai">Memuatkan...</div></div>'));
@@ -3885,6 +3774,7 @@ function pgUrusPengguna(){
             <option value="">Semua Status</option>
             <option value="aktif">Aktif</option>
             <option value="nyahaktif">Nyahaktif</option>
+            <option value="menunggu">Menunggu Pengesahan</option>
           </select>
         </div>
         <div style="flex:1;min-width:160px">
@@ -3972,7 +3862,8 @@ function upApplyFilter(){
     return matchTab&&matchStatus&&matchJawatan&&matchGred;
   });
   const lbl=$('up-count-label');
-  if(lbl)lbl.textContent=rows.length+' pengguna';
+  const tunggu=_upAllData.filter(u=>(u.status||'').toLowerCase()==='menunggu').length;
+  if(lbl)lbl.textContent=rows.length+' pengguna'+(tunggu?' · '+tunggu+' menunggu pengesahan':'');
   upRenderTable(rows);
 }
 
@@ -3998,7 +3889,7 @@ function upRenderTable(rows){
     ${rows.map((x,i)=>{
       const role=(x.role||x.rol||'peserta').toLowerCase();
       const status=(x.status||'aktif').toLowerCase();
-      const aktif=status==='aktif';
+      const aktif=status==='aktif',menunggu=status==='menunggu';
       const isSA=role==='superadmin';
       return`<tr>
         <td style="color:var(--muted);font-size:12px">${i+1}</td>
@@ -4011,15 +3902,14 @@ function upRenderTable(rows){
           <div style="font-size:12px;color:var(--muted)">${escHtml(x.bahagianUnit||x.bahagian||'-')}</div>
         </td>
         <td>${roleBadge(role)}</td>
-        <td><span class="badge ${aktif?'bl':'bb'}">${aktif?'Aktif':'Nyahaktif'}</span></td>
+        <td><span class="badge ${aktif?'bl':menunggu?'bm':'bb'}">${aktif?'Aktif':menunggu?'Menunggu':'Nyahaktif'}</span></td>
         <td>
           <div style="display:flex;flex-direction:column;gap:4px">
             ${!isSA?`<button class="btn btn-secondary btn-sm" style="font-size:11px" onclick="upTukarRole(${jsArg(x.userId)},${jsArg(role)},${jsArg(x.nama)})">Tukar Role</button>`:''}
             ${aktif
               ?`<button class="btn btn-danger btn-sm" style="font-size:11px" onclick="nyahaktifUser(${jsArg(x.userId)},${jsArg(x.nama)})">Nyahaktif</button>`
-              :`<button class="btn btn-success btn-sm" style="font-size:11px" onclick="aktifkanUser(${jsArg(x.userId)},${jsArg(x.nama)})">Aktifkan</button>`
+              :`<button class="btn btn-success btn-sm" style="font-size:11px" onclick="aktifkanUser(${jsArg(x.userId)},${jsArg(x.nama)},${menunggu})">${menunggu?'Sahkan':'Aktifkan'}</button>${menunggu?`<button class="btn btn-danger btn-sm" style="font-size:11px" onclick="nyahaktifUser(${jsArg(x.userId)},${jsArg(x.nama)})">Tolak</button>`:''}`
             }
-            ${!isSA?`<button class="btn btn-secondary btn-sm" style="font-size:11px" onclick="resetPWUser(${jsArg(x.userId)},${jsArg(x.nama)})">Reset KL</button>`:''}
           </div>
         </td>
       </tr>`;
@@ -4069,8 +3959,8 @@ async function nyahaktifUser(id,nama){
   loading(false);
 }
 
-async function aktifkanUser(id,nama){
-  if(!await ask(nama,{title:'Aktifkan semula akaun ini?',ok:'Aktifkan'}))return;
+async function aktifkanUser(id,nama,menunggu){
+  if(!await ask(nama,menunggu?{title:'Sahkan akaun baharu ini?',ok:'Sahkan'}:{title:'Aktifkan semula akaun ini?',ok:'Aktifkan'}))return;
   loading(true);
   try{
     const r=await api('aktifkanPengguna',{userId:id});
@@ -4080,15 +3970,6 @@ async function aktifkanUser(id,nama){
   loading(false);
 }
 
-async function resetPWUser(id,nama){
-  if(!await ask(nama+'\nE-mel notifikasi akan dihantar.',{title:'Reset kata laluan?',ok:'Reset',danger:true}))return;
-  loading(true);
-  try{
-    const r=await api('resetKataLaluanAdmin',{userId:id});
-    toast(r.success?'Kata laluan direset. E-mel dihantar.':(r.message||'Gagal.'),r.success?'success':'danger');
-  }catch(e){toast('Ralat.','danger')}
-  loading(false);
-}
 /* AWAM */
 function pgScanQR(){
   const params=new URLSearchParams(window.location.hash.split('?')[1]||'');

@@ -186,7 +186,7 @@ test('authenticated API auth failure logs out while public API is exempt', async
     token: 'stored-token', role: 'peserta', nama: 'Peserta', hash: '#login',
     fetchImpl: async () => response({ success: false, auth: false, message: 'Sesi telah tamat.' })
   });
-  for (const action of ['login', 'daftarAkaun', 'lupaKataLaluan', 'resetKataLaluan', 'verifyCert']) {
+  for (const action of ['loginGoogle', 'daftarAkaun', 'verifyCert']) {
     const publicResult = await h.context.api(action);
     assert.equal(publicResult.auth, false);
     assert.equal(h.localStorage.getItem('spdk_token'), 'stored-token');
@@ -209,23 +209,12 @@ test('manual logout clears auth and routes to login without waiting for the back
   assert.equal(h.location.hash, '#login');
 });
 
-test('a password reset link opens the reset form even when an old session is stored', async () => {
-  let calls = 0;
-  const { elements, listeners, localStorage, location } = createHarness({
-    token: 'old-token', role: 'admin', nama: 'Lama', hash: '#reset-password?token=reset-token',
-    fetchImpl: async (_url, options = {}) => { if (options.body) calls++; return response({ success: false, auth: false, message: 'Sesi tidak sah.' }); }
-  });
-  listeners.load();
-  await new Promise(resolve => setTimeout(resolve, 20));
-  assert.match(elements.app.innerHTML, /Set Kata Laluan Baru/);
-  assert.match(location.hash, /^#reset-password/);
-  assert.equal(calls, 0);
-  assert.equal(localStorage.getItem('spdk_token'), null);
-});
-
-test('forgot-password message never claims an email was sent or that the account exists', () => {
-  const doLupa = html.slice(html.indexOf('async function doLupa()'), html.indexOf('function pgReset()'));
-  assert.match(doLupa, /Jika akaun ini berdaftar, pautan reset akan dihantar\./);
-  assert.match(doLupa, /3 permintaan sejam/);
-  assert.doesNotMatch(doLupa, /telah dihantar/);
+test('open tabs check for a new version again when the user returns', async () => {
+  let checks = 0;
+  const h = createHarness({ hash: '#login', fetchImpl: async url => { if (String(url).includes('version.json')) checks++; return response({ success: true }); } });
+  h.listeners.load();
+  await settle();
+  h.listeners.focus();
+  await settle();
+  assert.equal(checks, 2);
 });

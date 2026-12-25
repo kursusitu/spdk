@@ -1,5 +1,5 @@
 {
-  "version": "1.0.22",
+  "version": "1.0.23",
   "releasedAt": "2026-12-25",
-  "notes": "Google-only sign-in"
+  "notes": "Account approval and security hardening"
 }

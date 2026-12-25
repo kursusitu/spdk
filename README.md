@@ -90,7 +90,7 @@ Portal SPDK menggunakan tema **Clay 3D** — design language yang konsisten mere
 
 Repo ini berfungsi sebagai **PWA shell** untuk SPDK ITU:
 
-**Versi semasa:** `v1.0.22`. Backend GAS Version 70.
+**Versi semasa:** `v1.0.23`. Backend GAS Version 70.
 
 | Fail | Fungsi |
 |---|---|
@@ -131,6 +131,13 @@ pengguna refresh untuk mendapatkan versi PWA terkini.
 ---
 
 ## Kemas Kini Terkini
+
+### PWA v1.0.23 — Pengesahan Akaun dan Pengetatan Keselamatan (25 Disember 2026)
+
+- Emel Google belum berdaftar mendapat popup daftar dahulu; akaun baharu berstatus `menunggu` sehingga superadmin tekan Sahkan dalam Urus Pengguna.
+- Borang daftar memerlukan pengesahan Google. Semua fungsi kata laluan dibuang.
+- Popup versi baharu disemak setiap 10 minit dan apabila pengguna kembali ke tab, bukan hanya semasa halaman dibuka.
+- Perlu GAS Version 70.
 
 ### PWA v1.0.22 — Log Masuk Google Sahaja (25 Disember 2026)
 

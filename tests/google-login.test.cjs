@@ -38,15 +38,6 @@ test('Google sign-in stores the SPDK session and opens the page for the stored r
   }
 });
 
-test('unregistered Google accounts go to registration with the email filled in', async () => {
-  const h = load({ success: false, error: 'GOOGLE_NOT_REGISTERED', email: 'baru@gmail.com', message: 'Belum berdaftar' });
-  await h.context.doLoginGoogle({ credential: 'a.b.c' });
-  assert.equal(h.store.has('spdk_token'), false);
-  assert.ok(h.location.hash.includes('daftar'));
-  h.context.pgDaftar();
-  assert.equal(h.nodes.de.value, 'baru@gmail.com');
-});
-
 test('a refused Google sign-in shows an escaped message and stays signed out', async () => {
   const h = load({ success: false, message: '<b>Ditolak</b>' });
   await h.context.doLoginGoogle({ credential: 'a.b.c' });
@@ -62,4 +53,53 @@ test('login offers only Google and the page policy allows only the Google sign-i
   assert.match(policy, /script-src 'self' 'unsafe-inline' https:\/\/accounts\.google\.com\/gsi\/client;/);
   assert.match(policy, /frame-src https:\/\/accounts\.google\.com\/gsi\/;/);
   assert.match(html, /<meta name="referrer" content="strict-origin">/);
+});
+
+function answer(h, value) {
+  const asked = [];
+  h.context.ask = async (message, options) => { asked.push({ message, ...options }); return value; };
+  return asked;
+}
+
+test('unregistered Google accounts must accept the popup before the registration form opens', async () => {
+  const reply = { success: false, error: 'GOOGLE_NOT_REGISTERED', email: 'baru@gmail.com', message: 'Belum berdaftar' };
+  const no = load(reply);
+  assert.equal(answer(no, false).length, 0);
+  await no.context.doLoginGoogle({ credential: 'a.b.c' });
+  assert.equal(no.location.hash, '#login');
+
+  const h = load(reply);
+  const asked = answer(h, true);
+  await h.context.doLoginGoogle({ credential: 'a.b.c' });
+  assert.match(asked[0].title, /Daftar SPDK dahulu/);
+  assert.equal(h.store.has('spdk_token'), false);
+  assert.ok(h.location.hash.includes('daftar'));
+  h.context.pgDaftar();
+  assert.equal(h.nodes.de.value, 'baru@gmail.com');
+  const values = { dn: 'Ali', dic: '901231145678', dt: '0123456789', dj: 'Pegawai Sains', dg: 'G6', db: 'ITU' };
+  for (const [id, value] of Object.entries(values)) h.context.document.getElementById(id).value = value;
+  await h.context.doDaftar();
+  const sent = h.sent.at(-1);
+  assert.equal(sent.action, 'daftarAkaun');
+  assert.equal(sent.credential, 'a.b.c');
+  assert.equal('password' in sent || 'email' in sent, false);
+});
+
+test('the registration form is closed to visitors without a Google sign-in', () => {
+  const h = load({ success: true });
+  h.location.hash = '#daftar';
+  h.context.pgDaftar();
+  assert.equal(h.location.hash, '#login');
+});
+
+test('accounts awaiting approval see a popup and stay signed out', async () => {
+  const h = load({ success: false, error: 'ACCOUNT_PENDING', message: 'Menunggu' });
+  const asked = answer(h, true);
+  await h.context.doLoginGoogle({ credential: 'a.b.c' });
+  assert.equal(asked[0].info, true);
+  assert.equal(h.store.has('spdk_token'), false);
+});
+
+test('no password feature is left in the page', () => {
+  assert.doesNotMatch(html, /type="password"|KataLaluan|kata laluan|passwordError/i);
 });
