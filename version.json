@@ -1,5 +1,5 @@
 {
-  "version": "1.0.17",
-  "releasedAt": "2026-09-11",
-  "notes": "Add automatic derived course lifecycle status"
+  "version": "1.0.18",
+  "releasedAt": "2026-12-25",
+  "notes": "Security fixes, faster loading and Clay 3D loader"
 }

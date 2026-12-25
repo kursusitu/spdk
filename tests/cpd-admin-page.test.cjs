@@ -417,7 +417,7 @@ for (const mode of ['navigation', 'direct hash navigation', 'logout', 'session e
     const request = h.context.cpdPreview();
     if (mode === 'navigation') h.context.goTo('admin');
     if (mode === 'direct hash navigation') { h.location.hash = '#admin'; h.context.router(); }
-    if (mode === 'logout') h.context.doLogout();
+    if (mode === 'logout') { h.context.doLogout(); await settle(); }
     if (mode === 'session expiry') h.context.handleExpiredSession();
     assert.equal(h.page(), null);
     assert.equal(oldPage.preview, null);
