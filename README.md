@@ -90,7 +90,7 @@ Portal SPDK menggunakan tema **Clay 3D** — design language yang konsisten mere
 
 Repo ini berfungsi sebagai **PWA shell** untuk SPDK ITU:
 
-**Versi semasa:** `v1.0.20`. Backend GAS Version 68.
+**Versi semasa:** `v1.0.21`. Backend GAS Version 69.
 
 | Fail | Fungsi |
 |---|---|
@@ -131,6 +131,13 @@ pengguna refresh untuk mendapatkan versi PWA terkini.
 ---
 
 ## Kemas Kini Terkini
+
+### PWA v1.0.21 — Log Masuk dengan Google (25 Disember 2026)
+
+- Butang Google pada halaman log masuk untuk akaun @gmail.com dan Google Workspace @dvs.gov.my. Kata laluan kekal sebagai sandaran.
+- Role dan status datang daripada `Users`; emel belum berdaftar dibawa ke borang Daftar.
+- Content Security Policy membenarkan `accounts.google.com/gsi/`; `referrer` kini `strict-origin` kerana butang Google memerlukan origin.
+- Client ID bukan rahsia, tetapi mesti sama dengan `GOOGLE_CLIENT_ID` dalam GAS `Auth`.
 
 ### PWA v1.0.20 — Mesej Permintaan Reset (25 Disember 2026)
 
