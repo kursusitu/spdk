@@ -54,10 +54,10 @@ test('a refused Google sign-in shows an escaped message and stays signed out', a
   assert.match(h.nodes.la.innerHTML, /&lt;b&gt;Ditolak/);
 });
 
-test('login keeps the password form and the page policy allows only the Google sign-in path', () => {
-  const login = html.slice(html.indexOf('function pgLogin()'), html.indexOf('async function doLogin()'));
+test('login offers only Google and the page policy allows only the Google sign-in path', () => {
+  const login = html.slice(html.indexOf('function pgLogin()'), html.indexOf('let googleLoading'));
   assert.match(login, /id="gb"/);
-  assert.match(login, /id="lp"/);
+  assert.doesNotMatch(login, /type="password"|kata laluan|#daftar/i);
   const policy = html.match(/Content-Security-Policy" content="([^"]+)/)[1];
   assert.match(policy, /script-src 'self' 'unsafe-inline' https:\/\/accounts\.google\.com\/gsi\/client;/);
   assert.match(policy, /frame-src https:\/\/accounts\.google\.com\/gsi\/;/);

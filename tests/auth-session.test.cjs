@@ -91,7 +91,7 @@ test('startup without a token renders login without calling the API', async () =
   h.listeners.load();
   await settle();
   assert.deepEqual(actions, []);
-  assert.match(h.elements.app.innerHTML, /Log Masuk/);
+  assert.match(h.elements.app.innerHTML, /id="gb"/);
 });
 
 test('startup renews a stored token before rendering a protected route', async () => {

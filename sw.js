@@ -1,4 +1,4 @@
-var CACHE = 'spdk-cache-v1.0.21';
+var CACHE = 'spdk-cache-v1.0.22';
 var OFFLINE_URL = 'offline.html';
 
 self.addEventListener('install', function(e) {
