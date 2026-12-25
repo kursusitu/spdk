@@ -1,5 +1,5 @@
 {
-  "version": "1.0.19",
+  "version": "1.0.20",
   "releasedAt": "2026-12-25",
-  "notes": "Password reset link works even with an old session"
+  "notes": "Clearer password reset message"
 }

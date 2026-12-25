@@ -90,7 +90,7 @@ Portal SPDK menggunakan tema **Clay 3D** — design language yang konsisten mere
 
 Repo ini berfungsi sebagai **PWA shell** untuk SPDK ITU:
 
-**Versi semasa:** `v1.0.19`. Backend GAS Version 67.
+**Versi semasa:** `v1.0.20`. Backend GAS Version 68.
 
 | Fail | Fungsi |
 |---|---|
@@ -131,6 +131,12 @@ pengguna refresh untuk mendapatkan versi PWA terkini.
 ---
 
 ## Kemas Kini Terkini
+
+### PWA v1.0.20 — Mesej Permintaan Reset (25 Disember 2026)
+
+- Skrin Lupa Kata Laluan tidak lagi mendakwa e-mel "telah dihantar"; mesej baharu sama untuk semua e-mel dan menyatakan had 3 permintaan sejam.
+- Berpasangan dengan GAS V68: reset atau tukar kata laluan melog keluar peranti lain.
+- `.gitattributes` ditambah supaya ujian lulus pada salinan Windows.
 
 ### PWA v1.0.19 — Pautan Reset Kata Laluan (25 Disember 2026)
 

@@ -222,3 +222,10 @@ test('a password reset link opens the reset form even when an old session is sto
   assert.equal(calls, 0);
   assert.equal(localStorage.getItem('spdk_token'), null);
 });
+
+test('forgot-password message never claims an email was sent or that the account exists', () => {
+  const doLupa = html.slice(html.indexOf('async function doLupa()'), html.indexOf('function pgReset()'));
+  assert.match(doLupa, /Jika akaun ini berdaftar, pautan reset akan dihantar\./);
+  assert.match(doLupa, /3 permintaan sejam/);
+  assert.doesNotMatch(doLupa, /telah dihantar/);
+});

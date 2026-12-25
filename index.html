@@ -271,7 +271,7 @@ tr:hover td{background:#f9fafb}
 <script>
 if(window.top&&window.top!==window){document.getElementById('app').textContent='SPDK tidak boleh dibuka di dalam laman lain.';throw new Error('SPDK framed')}
 const GAS_URL='https://script.google.com/macros/s/AKfycbzspzwfN02MQc1qzDMX18NI_-OC_597_747ay7kous4Ql6ncDKAGktucnIaH-QXDy0Xug/exec';
-const APP_VERSION='1.0.19';
+const APP_VERSION='1.0.20';
 const L={
   L01:'./logo-jata-kpkm.webp',
   L02:'./logo-dvs.webp',
@@ -1296,7 +1296,7 @@ async function doLupa(){
   $('blu').disabled=true;loading(true);
   try{
     const r=await api('lupaKataLaluan',{email:e});
-    $('lu-a').innerHTML=r.success?'<div class="alert as">E-mel reset telah dihantar. Semak peti masuk anda.</div>':`<div class="alert ad">${escHtml(r.message||'Gagal.')}</div>`;
+    $('lu-a').innerHTML=r.success?'<div class="alert as">Jika akaun ini berdaftar, pautan reset akan dihantar. Semak Inbox dan Spam. Had: 3 permintaan sejam.</div>':`<div class="alert ad">${escHtml(r.message||'Gagal.')}</div>`;
   }catch(e){$('lu-a').innerHTML='<div class="alert ad">Ralat sambungan.</div>'}
   loading(false);const b=$('blu');if(b)b.disabled=false;
 }
