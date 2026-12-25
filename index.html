@@ -271,7 +271,7 @@ tr:hover td{background:#f9fafb}
 <script>
 if(window.top&&window.top!==window){document.getElementById('app').textContent='SPDK tidak boleh dibuka di dalam laman lain.';throw new Error('SPDK framed')}
 const GAS_URL='https://script.google.com/macros/s/AKfycbzspzwfN02MQc1qzDMX18NI_-OC_597_747ay7kous4Ql6ncDKAGktucnIaH-QXDy0Xug/exec';
-const APP_VERSION='1.0.18';
+const APP_VERSION='1.0.19';
 const L={
   L01:'./logo-jata-kpkm.webp',
   L02:'./logo-dvs.webp',
@@ -706,6 +706,8 @@ function showAuthBootstrapFailure(){
 }
 async function bootstrapAuth(timeoutMs=15000){
   if(authBootstrapDone||authBootstrapInFlight)return;
+  // Pautan reset daripada e-mel: sesi lama dalam browser ini tidak boleh mengalihkan pengguna ke log masuk.
+  if(S.token&&window.location.hash.startsWith('#reset-password?token='))clearAuth();
   if(!S.token){
     authBootstrapDone=true;
     router();

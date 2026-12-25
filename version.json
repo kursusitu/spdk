@@ -1,5 +1,5 @@
 {
-  "version": "1.0.18",
+  "version": "1.0.19",
   "releasedAt": "2026-12-25",
-  "notes": "Security fixes, faster loading and Clay 3D loader"
+  "notes": "Password reset link works even with an old session"
 }

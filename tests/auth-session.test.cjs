@@ -208,3 +208,17 @@ test('manual logout clears auth and routes to login without waiting for the back
   assert.equal(h.localStorage.getItem('spdk_token'), null);
   assert.equal(h.location.hash, '#login');
 });
+
+test('a password reset link opens the reset form even when an old session is stored', async () => {
+  let calls = 0;
+  const { elements, listeners, localStorage, location } = createHarness({
+    token: 'old-token', role: 'admin', nama: 'Lama', hash: '#reset-password?token=reset-token',
+    fetchImpl: async (_url, options = {}) => { if (options.body) calls++; return response({ success: false, auth: false, message: 'Sesi tidak sah.' }); }
+  });
+  listeners.load();
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.match(elements.app.innerHTML, /Set Kata Laluan Baru/);
+  assert.match(location.hash, /^#reset-password/);
+  assert.equal(calls, 0);
+  assert.equal(localStorage.getItem('spdk_token'), null);
+});
