@@ -90,7 +90,7 @@ Portal SPDK menggunakan tema **Clay 3D** — design language yang konsisten mere
 
 Repo ini berfungsi sebagai **PWA shell** untuk SPDK ITU:
 
-**Versi semasa:** `v1.0.16` (`9ecf88c`). GAS kekal Version 64 (`4f76a25`).
+**Versi semasa:** `v1.0.18`. Release frontend sahaja; backend GAS tidak diubah.
 
 | Fail | Fungsi |
 |---|---|
@@ -131,6 +131,20 @@ pengguna refresh untuk mendapatkan versi PWA terkini.
 ---
 
 ## Kemas Kini Terkini
+
+### PWA v1.0.18 — Keselamatan, Kelajuan dan Loader Clay 3D
+
+- Semua data URL, pengguna dan server di-escape sebelum masuk HTML; argumen `onclick` guna `jsArg()`.
+- Content Security Policy ditambah. QR dijana dalam browser, bukan oleh pihak ketiga.
+- Logo WebP ringan (PNG asal dikekalkan) dan cache imej dalam service worker.
+- Reload dalam 5 minit selepas sesi disahkan tidak mengulang `renewSession`.
+- Sembilan bacaan yang jarang berubah disimpan dalam memori selama 60 saat; sebarang tindakan tulis mengosongkannya.
+- Loader Clay 3D di tengah skrin, dengan sokongan `prefers-reduced-motion`.
+- Popup pengesahan Clay 3D di tengah skrin (`ask()`) menggantikan `confirm()`/`prompt()` browser.
+- Mesej ringkas (`toast()`) kini kad Clay 3D di tengah skrin dan tidak bertindih dengan loader.
+- Akaun admin/superadmin dilog keluar selepas 30 minit tidak aktif; log keluar di satu tab berkuat kuasa di semua tab.
+- Token reset dibuang daripada bar alamat, SPDK tidak boleh dibuka dalam iframe, dan syarat kata laluan disemak sebelum hantar.
+- Bacaan data berhenti selepas 90 saat supaya loader tidak berpusing selamanya.
 
 ### PWA v1.0.16 — Transport Resilience (10 September 2026)
 
@@ -217,7 +231,7 @@ Fix ini hanya melibatkan PWA dan tidak mengubah GAS/backend.
 | **Database** | Google Sheets |
 | **Email** | GmailApp (`bukhori@dvs.gov.my`) |
 | **Auth** | Custom session token (UUID) |
-| **QR Code** | api.qrserver.com |
+| **QR Code** | Dijana dalam browser (`qrMatrix` dalam `index.html`) |
 | **PWA Hosting** | GitHub Pages (`kursusitu/spdk`) |
 | **Source Code** | GitHub (`BurnDVS/SPDK-V1.5`) — private |
 
